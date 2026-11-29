@@ -41,7 +41,7 @@ These are games between computer players. The 58% number in #576 came from publi
 5. **Egypt and Rome are the weakest Hard factions against the test players.**
    - Rome scores 38% to 43% against Proxy v6, and 53% to 63% against the Rush opening.
    - Egypt scores 29% to 31% against Proxy v7.
-   - In the all-Hard census, Egypt wins the most games (35.5%, `docs/sim-results/2026-11-28-census-eleven-factions-rules67.md`). Hard Egypt is strong against Hard and weak against an early conqueror.
+   - The last all-Hard census (rules 67, `docs/sim-results/2026-11-28-census-eleven-factions-rules67.md`) is from before #475 cut Egypt's Nile Food bonus to +50% (rules 69). It does not compare with this run.
 
 Per-faction scores for each run are in `summary.json`.
 
