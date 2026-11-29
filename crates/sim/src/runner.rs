@@ -830,7 +830,7 @@ fn play_with_brains(
         if record {
             tape.turns.push(TapeTurn {
                 turn,
-                orders,
+                orders: s.last_orders().clone(),
                 hash: s.state.hash().to_string(),
             });
         }
@@ -2357,6 +2357,38 @@ mod tests {
             assert_eq!(decoded.setup.rule_experiments, rule_experiments);
             assert_eq!(check_tape(&tape.to_json()), Ok(tape.turns.len()));
         }
+    }
+
+    /// The tape holds the orders a turn resolved, including the shot `Session::step` adds for an
+    /// occupation-locked ranged unit on `AutoFire` (issue #587: game 14 of this lobby diverged
+    /// on replay at turn 232 when the tape kept only the brains' orders).
+    #[test]
+    fn proxy_tape_with_automatic_shots_replays() {
+        let opts = RunOpts {
+            lobby: Default::default(),
+            safety_cap: None,
+            turn_limit: None,
+            brain: BrainMode::Scripted,
+            difficulty_rotation: None,
+            proxy: Some(crate::proxy_benchmark::Config {
+                seat: 0,
+                rotate: true,
+                difficulty: AiDifficulty::Hard,
+                start: crate::proxy_benchmark::ProxyStart::Peace,
+                version: 7,
+                opening: None,
+            }),
+            strategies: [None; 8],
+            strategy_matchups: false,
+            rule_experiments: Default::default(),
+            barbarians: true,
+            record: true,
+            determinism: false,
+            tuning: Tuning::default(),
+        };
+        let (rec, tape) = run_game(14, 7_100_001, &opts);
+        assert_eq!(rec.panic, None);
+        assert_eq!(check_tape(&tape.unwrap().to_json()), Ok(rec.turns as usize));
     }
 
     #[test]

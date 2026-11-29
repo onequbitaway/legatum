@@ -108,6 +108,8 @@ pub struct Session {
     view_caches: BTreeMap<PlayerId, legatum_core::ViewCache>,
     /// The hash of the current state, filled by a recorded step or on demand by Game::hash.
     cached_hash: Cell<Option<u64>>,
+    /// The orders the last `step` resolved (`last_orders`).
+    last_orders: OrderMap,
     /// Each AI seat's planning time in ms (view plus brain) in the last `ai_orders`, and whether
     /// it ran a search. Filled only with the `seat-timing` feature (measurement builds).
     pub last_seat_ms: Vec<(PlayerId, f64, bool)>,
@@ -159,6 +161,7 @@ impl Session {
             history: Some(history),
             view_caches: BTreeMap::new(),
             cached_hash: Cell::new(Some(initial_hash)),
+            last_orders: OrderMap::new(),
             last_seat_ms: Vec::new(),
             pending: None,
             planned: None,
@@ -497,7 +500,14 @@ impl Session {
             self.cached_hash.set(Some(hash));
             history.observe_with_hash(turn, &effective, &self.state, hash);
         }
+        self.last_orders = effective;
         events
+    }
+
+    /// The orders the last `step` resolved: the given orders plus the shot of each unit on
+    /// `AutoFire`. A recording of the game must hold these to replay.
+    pub fn last_orders(&self) -> &OrderMap {
+        &self.last_orders
     }
 
     pub fn save_json(&self) -> String {
@@ -630,9 +640,23 @@ mod tests {
             .find(|r| (r.a == mine && r.b == theirs) || (r.a == theirs && r.b == mine))
             .unwrap()
             .state = legatum_core::diplomacy::RelationState::War;
+        let before = state.clone();
         let mut session = Session::from_state(state, |_| BrainKind::Scripted);
         let events = session.step(&OrderMap::new());
         assert!(events.iter().any(|e| matches!(e, Event::Battle { attacker, ranged: true, .. } if attacker.unit() == Some(bow))));
+        assert!(
+            session.last_orders()[&me]
+                .iter()
+                .any(|o| matches!(o, Order::RangedAttack { unit, .. } if *unit == bow))
+        );
+        assert_eq!(
+            resolve_turn(&before, session.last_orders()).0.hash(),
+            session.state.hash()
+        );
+        assert_ne!(
+            resolve_turn(&before, &OrderMap::new()).0.hash(),
+            session.state.hash()
+        );
         assert_eq!(session.state.units[&bow].pos, city_pos);
         assert_eq!(
             session.state.units[&bow].standing_order,
