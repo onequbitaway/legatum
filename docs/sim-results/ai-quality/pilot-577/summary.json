@@ -1,0 +1,293 @@
+{
+ "duel-proxy6-heldout": {
+  "games": 2420,
+  "hard_score": 0.7402892561983471,
+  "ci": [
+   0.7228767338474219,
+   0.7577017785492722
+  ],
+  "hard_wins": 1785,
+  "opponent_wins": 622,
+  "draws": 13,
+  "opponent_win_turn_median": 199,
+  "by_hard_faction": {
+   "Athens": 0.77,
+   "Aztecs": 0.657,
+   "Byzantium": 0.705,
+   "Celts": 0.825,
+   "Egypt": 0.605,
+   "Germany": 0.741,
+   "India": 0.925,
+   "Mongols": 0.836,
+   "Rome": 0.425,
+   "Sparta": 0.936,
+   "Switzerland": 0.718
+  },
+  "by_opponent_faction": {
+   "Athens": 0.682,
+   "Aztecs": 0.639,
+   "Byzantium": 0.664,
+   "Celts": 0.714,
+   "Egypt": 0.936,
+   "Germany": 0.716,
+   "India": 0.695,
+   "Mongols": 0.605,
+   "Rome": 1.0,
+   "Sparta": 0.786,
+   "Switzerland": 0.707
+  },
+  "commit": "fc197c2b06e20d933b47298510eaf4729d43473a"
+ },
+ "duel-proxy6-std": {
+  "games": 2420,
+  "hard_score": 0.7266528925619835,
+  "ci": [
+   0.7089523853727087,
+   0.7443533997512584
+  ],
+  "hard_wins": 1752,
+  "opponent_wins": 655,
+  "draws": 13,
+  "opponent_win_turn_median": 197,
+  "by_hard_faction": {
+   "Athens": 0.755,
+   "Aztecs": 0.693,
+   "Byzantium": 0.698,
+   "Celts": 0.818,
+   "Egypt": 0.593,
+   "Germany": 0.764,
+   "India": 0.914,
+   "Mongols": 0.836,
+   "Rome": 0.382,
+   "Sparta": 0.891,
+   "Switzerland": 0.65
+  },
+  "by_opponent_faction": {
+   "Athens": 0.7,
+   "Aztecs": 0.62,
+   "Byzantium": 0.675,
+   "Celts": 0.675,
+   "Egypt": 0.95,
+   "Germany": 0.714,
+   "India": 0.611,
+   "Mongols": 0.595,
+   "Rome": 0.995,
+   "Sparta": 0.775,
+   "Switzerland": 0.682
+  },
+  "commit": "fc197c2b06e20d933b47298510eaf4729d43473a"
+ },
+ "duel-proxy7-heldout": {
+  "games": 2420,
+  "hard_score": 0.4361570247933884,
+  "ci": [
+   0.4165321260182727,
+   0.4557819235685041
+  ],
+  "hard_wins": 1039,
+  "opponent_wins": 1348,
+  "draws": 33,
+  "opponent_win_turn_median": 114,
+  "by_hard_faction": {
+   "Athens": 0.391,
+   "Aztecs": 0.445,
+   "Byzantium": 0.368,
+   "Celts": 0.427,
+   "Egypt": 0.311,
+   "Germany": 0.343,
+   "India": 0.543,
+   "Mongols": 0.407,
+   "Rome": 0.423,
+   "Sparta": 0.759,
+   "Switzerland": 0.38
+  },
+  "by_opponent_faction": {
+   "Athens": 0.42,
+   "Aztecs": 0.359,
+   "Byzantium": 0.418,
+   "Celts": 0.364,
+   "Egypt": 0.664,
+   "Germany": 0.364,
+   "India": 0.459,
+   "Mongols": 0.298,
+   "Rome": 0.675,
+   "Sparta": 0.241,
+   "Switzerland": 0.536
+  },
+  "commit": "fc197c2b06e20d933b47298510eaf4729d43473a"
+ },
+ "duel-proxy7-std": {
+  "games": 2420,
+  "hard_score": 0.42272727272727273,
+  "ci": [
+   0.40311636079752494,
+   0.4423381846570205
+  ],
+  "hard_wins": 1014,
+  "opponent_wins": 1388,
+  "draws": 18,
+  "opponent_win_turn_median": 116,
+  "by_hard_faction": {
+   "Athens": 0.386,
+   "Aztecs": 0.441,
+   "Byzantium": 0.35,
+   "Celts": 0.407,
+   "Egypt": 0.291,
+   "Germany": 0.361,
+   "India": 0.552,
+   "Mongols": 0.366,
+   "Rome": 0.389,
+   "Sparta": 0.755,
+   "Switzerland": 0.352
+  },
+  "by_opponent_faction": {
+   "Athens": 0.405,
+   "Aztecs": 0.295,
+   "Byzantium": 0.364,
+   "Celts": 0.414,
+   "Egypt": 0.636,
+   "Germany": 0.389,
+   "India": 0.373,
+   "Mongols": 0.289,
+   "Rome": 0.711,
+   "Sparta": 0.316,
+   "Switzerland": 0.459
+  },
+  "commit": "fc197c2b06e20d933b47298510eaf4729d43473a"
+ },
+ "duel-rush-heldout": {
+  "games": 2420,
+  "hard_score": 0.9200413223140496,
+  "ci": [
+   0.9093777636544915,
+   0.9307048809736076
+  ],
+  "hard_wins": 2217,
+  "opponent_wins": 184,
+  "draws": 19,
+  "opponent_win_turn_median": 329,
+  "by_hard_faction": {
+   "Athens": 0.952,
+   "Aztecs": 0.964,
+   "Byzantium": 0.959,
+   "Celts": 0.945,
+   "Egypt": 0.85,
+   "Germany": 0.982,
+   "India": 0.964,
+   "Mongols": 0.982,
+   "Rome": 0.625,
+   "Sparta": 0.961,
+   "Switzerland": 0.936
+  },
+  "by_opponent_faction": {
+   "Athens": 0.92,
+   "Aztecs": 0.902,
+   "Byzantium": 0.927,
+   "Celts": 0.914,
+   "Egypt": 0.975,
+   "Germany": 0.868,
+   "India": 0.92,
+   "Mongols": 0.873,
+   "Rome": 0.961,
+   "Sparta": 0.9,
+   "Switzerland": 0.959
+  },
+  "commit": "fc197c2b06e20d933b47298510eaf4729d43473a"
+ },
+ "duel-rush-std": {
+  "games": 2420,
+  "hard_score": 0.9105371900826447,
+  "ci": [
+   0.8993597435759827,
+   0.9217146365893066
+  ],
+  "hard_wins": 2190,
+  "opponent_wins": 203,
+  "draws": 27,
+  "opponent_win_turn_median": 325,
+  "by_hard_faction": {
+   "Athens": 0.939,
+   "Aztecs": 0.945,
+   "Byzantium": 0.973,
+   "Celts": 0.964,
+   "Egypt": 0.857,
+   "Germany": 0.984,
+   "India": 0.986,
+   "Mongols": 0.95,
+   "Rome": 0.527,
+   "Sparta": 0.973,
+   "Switzerland": 0.918
+  },
+  "by_opponent_faction": {
+   "Athens": 0.9,
+   "Aztecs": 0.93,
+   "Byzantium": 0.973,
+   "Celts": 0.907,
+   "Egypt": 0.952,
+   "Germany": 0.866,
+   "India": 0.884,
+   "Mongols": 0.877,
+   "Rome": 0.961,
+   "Sparta": 0.861,
+   "Switzerland": 0.905
+  },
+  "commit": "fc197c2b06e20d933b47298510eaf4729d43473a"
+ },
+ "8p-proxy7-heldout": {
+  "games": 1024,
+  "proxy_wins": 17,
+  "proxy_win_rate": 0.0166015625,
+  "ci": [
+   0.01039060656641732,
+   0.026425961278277815
+  ]
+ },
+ "8p-proxy7-std": {
+  "games": 1024,
+  "proxy_wins": 15,
+  "proxy_win_rate": 0.0146484375,
+  "ci": [
+   0.008896890880769757,
+   0.024028026732994857
+  ]
+ },
+ "rusher-heldout": {
+  "games": 600,
+  "capital_lost_by_t100": 0.7666666666666667,
+  "ci": [
+   0.7311920909358717,
+   0.7987482112890829
+  ],
+  "alive_t100": 0.2833333333333333,
+  "cities_lost_mean": 1.5333333333333334,
+  "army_t20_mean": 2.0933333333333333,
+  "army_t20_at_most_1": 0.10166666666666667,
+  "rivals_joined_mean": 0.7083333333333334
+ },
+ "rusher-std": {
+  "games": 600,
+  "capital_lost_by_t100": 0.7233333333333334,
+  "ci": [
+   0.6862027970184568,
+   0.7576222060949427
+  ],
+  "alive_t100": 0.33166666666666667,
+  "cities_lost_mean": 1.475,
+  "army_t20_mean": 2.118333333333333,
+  "army_t20_at_most_1": 0.10833333333333334,
+  "rivals_joined_mean": 0.675
+ },
+ "ordinary-std": {
+  "games": 600,
+  "capital_lost_by_t100": 0.14333333333333334,
+  "ci": [
+   0.11756096265477348,
+   0.1736438831193501
+  ],
+  "alive_t100": 0.89,
+  "cities_lost_mean": 0.9616666666666667,
+  "army_t20_mean": 2.095,
+  "army_t20_at_most_1": 0.145,
+  "rivals_joined_mean": 0.0
+ }
+}
