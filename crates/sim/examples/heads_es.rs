@@ -54,6 +54,33 @@ impl Opp {
     }
 }
 
+/// Side A's Hard settings when `--gene name=value` changes any (no learned weights).
+static SIDE_A: std::sync::OnceLock<Option<legatum_ai::AiParams>> = std::sync::OnceLock::new();
+
+fn side_a_params(args: &[String]) -> Option<legatum_ai::AiParams> {
+    let genes: Vec<&String> = args
+        .windows(2)
+        .filter(|w| w[0] == "--gene")
+        .map(|w| &w[1])
+        .collect();
+    if genes.is_empty() {
+        return None;
+    }
+    let mut value = serde_json::to_value(legatum_ai::AiParams::builtin()).expect("params json");
+    for kv in genes {
+        let (k, v) = kv.split_once('=').expect("--gene name=value");
+        let d = value["decisions"].as_object_mut().expect("decisions");
+        assert!(d.contains_key(k), "unknown gene {k}");
+        d.insert(
+            k.into(),
+            json!(v.parse::<i64>().expect("integer gene value")),
+        );
+    }
+    let p: legatum_ai::AiParams = serde_json::from_value(value).expect("params");
+    p.validate().expect("valid params");
+    Some(p)
+}
+
 #[derive(Clone, Debug)]
 struct GameResult {
     score: f64,
@@ -92,6 +119,13 @@ fn play(
     let run = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         let mut s = Session::new(&setup, |_| BrainKind::Scripted);
         s.history = None;
+        if weights.is_none()
+            && let Some(params) = SIDE_A.get().and_then(Option::as_ref)
+        {
+            let brain =
+                ScriptedBrain::with_params(fa, brain_seed(seed, a), a, AiDifficulty::Hard, params);
+            s.replace_brain(a, Box::new(brain));
+        }
         if let Some(w) = weights {
             let inner =
                 ScriptedBrain::with_difficulty(fa, brain_seed(seed, a), a, AiDifficulty::Hard);
@@ -593,6 +627,7 @@ fn exploit(args: &[String]) {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    SIDE_A.set(side_a_params(&args)).ok();
     match args.get(1).map(String::as_str) {
         Some("eval") => eval(&args),
         Some("train") => train(&args),

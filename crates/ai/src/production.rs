@@ -1961,7 +1961,62 @@ impl Planner<'_> {
         } else {
             wanted
         };
+        let wanted = if self.decisions.rival_army_match > 0 {
+            wanted.max(self.rival_army_goal())
+        } else {
+            wanted
+        };
         wanted + self.wary_guard()
+    }
+
+    /// Gene `rival_army_match`: the army goal that matches a share of the largest public army
+    /// of a rival whose known city is within `rival_army_radius` hexes of ours (0 when off or
+    /// already matched).
+    fn rival_army_goal(&self) -> i32 {
+        let pct = self.decisions.rival_army_match;
+        if pct <= 0 {
+            return 0;
+        }
+        let view = self.view();
+        let me = view.me;
+        let own = &self.ctx.own_cities;
+        let rival = view
+            .players
+            .iter()
+            .filter(|p| p.alive && p.id != me && !p.id.is_barbarian() && !view.same_team(me, p.id))
+            .filter(|p| {
+                view.cities.iter().any(|c| {
+                    c.owner == p.id
+                        && own
+                            .iter()
+                            .any(|o| o.pos.distance(c.pos) <= self.decisions.rival_army_radius)
+                })
+            })
+            .map(|p| i64::from(p.army))
+            .max()
+            .unwrap_or(0);
+        let mine = view
+            .players
+            .iter()
+            .find(|p| p.id == me)
+            .map_or(0, |p| i64::from(p.army));
+        let target = rival * i64::from(pct) / 100;
+        if target <= mine {
+            return 0;
+        }
+        let units = view
+            .units
+            .iter()
+            .filter(|u| {
+                u.owner == me
+                    && u.military
+                    && u.kind != UnitKind::Scout
+                    && legatum_core::data::unit_class(u.kind) != Some(legatum_core::UnitClass::Air)
+            })
+            .count() as i64;
+        let per_unit = (mine / units.max(1)).max(1);
+        let gap = (target - mine + per_unit - 1) / per_unit;
+        (units + gap).min(3 * own.len() as i64 + 4) as i32
     }
 
     /// Gene `swiss_playbook` 1+: a Hard Swiss city's Alpine Redoubt is its garrison (the
@@ -4755,7 +4810,17 @@ impl Planner<'_> {
                         // The starting garrison plus one trained Spearman protect expansion.
                         0
                     } else if t.army < self.desired_army() && solvent {
-                        200 + k.military * 5 + kind_bonus + self.decisions.army_item_bonus
+                        let rival_gap = if self.decisions.rival_army_bonus > 0
+                            && t.army < self.rival_army_goal()
+                        {
+                            self.decisions.rival_army_bonus
+                        } else {
+                            0
+                        };
+                        200 + k.military * 5
+                            + kind_bonus
+                            + self.decisions.army_item_bonus
+                            + rival_gap
                     } else {
                         0
                     }
