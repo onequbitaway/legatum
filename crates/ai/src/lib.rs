@@ -37,6 +37,7 @@ mod goal_sakoku;
 mod goal_sparta_wild;
 mod goal_tomb;
 mod gold_hold;
+pub mod heads;
 mod intel;
 mod objective_pursuit;
 pub mod opponents;
@@ -169,6 +170,7 @@ pub use proxy::{PROXY_V2_VERSION, ProxyV2Brain};
 pub use proxy_playbook::{
     HumanMongolsBrain, HumanPlaybookV6Brain, HumanPlaybookV7Brain, HumanSpartaBrain,
     PROXY_V6_VERSION, PROXY_V7_VERSION, PROXY_V8_MONGOLS_VERSION, PROXY_V8_SPARTA_VERSION,
+    ProxyTune,
 };
 pub use proxy_v4::{PROXY_VERSION, ProxyBrain};
 pub use proxy_v5::{HumanPlaybookBrain, PROXY_V5_VERSION};

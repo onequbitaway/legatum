@@ -3,8 +3,10 @@ use super::*;
 use legatum_core::diplomacy::TreatyKind;
 
 /// Spearmen that take a lightly held city, and the Archers a walled one needs outside it.
-const ASSAULT_SPEARMEN: usize = 3;
-const WALL_SIEGE_ARCHERS: usize = 2;
+pub(super) const ASSAULT_SPEARMEN: usize = 3;
+pub(super) const WALL_SIEGE_ARCHERS: usize = 2;
+/// The most Spearmen an assault waits for.
+pub(super) const ASSAULT_CAP: usize = 6;
 
 impl Plan<'_> {
     // Staging at radius three cannot see the center with ordinary two-tile sight.
@@ -99,7 +101,8 @@ impl Plan<'_> {
             .collect();
         // Every defender in reach is another Spearman needed: a garrison behind a broken wall
         // still has to be killed.
-        let need = (ASSAULT_SPEARMEN + defenders.len().saturating_sub(1)).min(6);
+        let need = (self.tune.assault_spearmen + defenders.len().saturating_sub(1))
+            .min(self.tune.assault_cap);
         if self.assault_force(city.pos) < need {
             return false;
         }
@@ -114,7 +117,7 @@ impl Plan<'_> {
                 .iter()
                 .filter(|u| u.ranged > 0 && u.hp >= 60 && u.pos.distance(city.pos) <= 4)
                 .count()
-                < WALL_SIEGE_ARCHERS
+                < self.tune.wall_siege_archers
         {
             return false;
         }

@@ -38,6 +38,57 @@ const RANGED_DIV: usize = 2;
 /// A Settler wave starts once this many Spearmen exist (v7/v8 Sparta).
 const SETTLE_AFTER_SPEARMEN: usize = 2;
 
+/// The playbook's adjustable numbers. Each profile's defaults (`ProxyTune::of`) are the values
+/// it always played with; `HumanPlaybookV7Brain::with_tune` lets a simulator search change them
+/// to look for exploits of Hard.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct ProxyTune {
+    /// Spearmen that take a lightly held city (one more per extra defender in reach).
+    pub assault_spearmen: usize,
+    /// The most Spearmen an assault waits for.
+    pub assault_cap: usize,
+    /// Archers a walled city needs outside it before the assault.
+    pub wall_siege_archers: usize,
+    /// Archers kept per this many Spearmen of the goal.
+    pub ranged_div: usize,
+    pub ranged_max: usize,
+    /// Archers kept while a walled target is chosen.
+    pub wall_ranged: usize,
+    /// Spearman goal: base, plus this many per city beyond the first, up to the max.
+    pub goal_base: usize,
+    pub goal_per_city: usize,
+    pub goal_max: usize,
+    /// Cities (with Settlers on the way) the playbook expands to.
+    pub settle_cities: usize,
+    /// A Settler wave starts once this many Spearmen exist.
+    pub settle_after_spearmen: usize,
+    pub settle_priority: i32,
+}
+
+impl ProxyTune {
+    const fn of(profile: ProxyProfile) -> Self {
+        Self {
+            assault_spearmen: campaign::ASSAULT_SPEARMEN,
+            assault_cap: campaign::ASSAULT_CAP,
+            wall_siege_archers: campaign::WALL_SIEGE_ARCHERS,
+            ranged_div: RANGED_DIV,
+            ranged_max: profile.ranged_max(),
+            wall_ranged: profile.wall_ranged(),
+            goal_base: profile.goal_base(),
+            goal_per_city: profile.goal_per_city(),
+            goal_max: profile.goal_max(),
+            settle_cities: profile.settle_cities(),
+            settle_after_spearmen: SETTLE_AFTER_SPEARMEN,
+            settle_priority: profile.settle_priority(),
+        }
+    }
+
+    /// Proxy v7's own numbers.
+    pub const fn v7() -> Self {
+        Self::of(ProxyProfile::V7)
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum ProxyProfile {
     /// Balanced 3-city expand -> muster -> conquer -> consolidate playbook.
@@ -229,6 +280,7 @@ struct WarLog {
 
 struct PlaybookBrain {
     profile: ProxyProfile,
+    tune: ProxyTune,
     phase: Phase,
     target: Option<legatum_core::CityId>,
     owners: BTreeMap<legatum_core::CityId, legatum_core::PlayerId>,
@@ -250,6 +302,7 @@ impl PlaybookBrain {
     fn new(profile: ProxyProfile) -> Self {
         Self {
             profile,
+            tune: ProxyTune::of(profile),
             phase: profile.initial_phase(),
             target: None,
             owners: BTreeMap::new(),
@@ -381,6 +434,7 @@ impl PlaybookBrain {
         }
         let mut p = Plan {
             profile: self.profile,
+            tune: self.tune,
             ctx: Ctx::new(view),
             map: Map::new(view.width, view.height, Terrain::Mountains),
             orders: Vec::new(),
@@ -653,6 +707,15 @@ impl Default for HumanPlaybookV7Brain {
     }
 }
 
+impl HumanPlaybookV7Brain {
+    /// Proxy v7 with changed numbers (`ProxyTune::v7` plays as the default).
+    pub fn with_tune(tune: ProxyTune) -> Self {
+        let mut brain = PlaybookBrain::new(ProxyProfile::V7);
+        brain.tune = tune;
+        Self(brain)
+    }
+}
+
 impl Brain for HumanPlaybookV7Brain {
     fn plan(&mut self, view: &PlayerView) -> Vec<Order> {
         self.0.plan(view)
@@ -693,6 +756,7 @@ impl Brain for HumanSpartaBrain {
 
 struct Plan<'a> {
     profile: ProxyProfile,
+    tune: ProxyTune,
     ctx: Ctx<'a>,
     // Only dimensions: all path costs come from the fogged view.
     map: Map,
@@ -817,11 +881,12 @@ impl Plan<'_> {
                 1
             }
         } else {
-            (self.infantry_goal() / RANGED_DIV).clamp(1, self.profile.ranged_max())
+            (self.infantry_goal() / self.tune.ranged_div.max(1))
+                .clamp(1, self.tune.ranged_max.max(1))
         };
         // Walls make a city fire at whoever stands near it: shoot it from outside.
         if self.walled_target() {
-            base.max(self.profile.wall_ranged())
+            base.max(self.tune.wall_ranged)
         } else {
             base
         }
@@ -847,9 +912,9 @@ impl Plan<'_> {
                 4
             }
             ProxyProfile::V8Sparta if self.ctx.view.turn < 40 => 5,
-            _ => (self.profile.goal_base()
-                + self.profile.goal_per_city() * self.ctx.own_cities.len().saturating_sub(1))
-            .min(self.profile.goal_max()),
+            _ => (self.tune.goal_base
+                + self.tune.goal_per_city * self.ctx.own_cities.len().saturating_sub(1))
+            .min(self.tune.goal_max),
         }
     }
 
@@ -1297,11 +1362,11 @@ impl Plan<'_> {
                         .as_ref()
                         .is_some_and(|d| d.producing == Some(o.item));
                     if room
-                        && cities + count(Settler) < self.profile.settle_cities()
+                        && cities + count(Settler) < self.tune.settle_cities
                         && (count(Settler) < 3 || already_building)
                         && (c.is_capital || cities >= 4)
                     {
-                        self.profile.settle_priority()
+                        self.tune.settle_priority
                     } else {
                         -200
                     }
@@ -1309,11 +1374,11 @@ impl Plan<'_> {
                 ProxyProfile::V7 | ProxyProfile::V8Sparta => {
                     if room
                         && !threatened
-                        && cities + count(Settler) < self.profile.settle_cities()
+                        && cities + count(Settler) < self.tune.settle_cities
                         && count(Settler) == 0
-                        && melee >= SETTLE_AFTER_SPEARMEN
+                        && melee >= self.tune.settle_after_spearmen
                     {
-                        self.profile.settle_priority()
+                        self.tune.settle_priority
                     } else {
                         -200
                     }
